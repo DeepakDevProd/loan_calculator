@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  loan-calculator:
+    build: .
+    ports:
+      - "8080:80"
+    container_name: loan-emi-calculator
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.loan-calculator.rule=Host(`loan-calculator.localhost`)"
+      - "traefik.http.services.loan-calculator.loadbalancer.server.port=80"

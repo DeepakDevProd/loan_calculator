@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Loan EMI Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .main-layout { 
+            display: flex !important; 
+            flex-direction: row !important; 
+            gap: 20px; 
+            min-height: 600px; 
+            width: 100%;
+        }
+        .left-panel { 
+            flex: 1.2; 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 8px; 
+            border: 1px solid #e9ecef; 
+            margin-right: 20px;
+            margin-bottom: 0;
+            min-width: 0;
+        }
+        .right-panel { 
+            flex: 0.8; 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 8px; 
+            border: 1px solid #e9ecef; 
+            min-width: 0;
+        }
+        .input-section { background: #e8f4fd; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .input-group { margin: 10px 0; }
+        label { display: inline-block; width: 150px; font-weight: bold; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 150px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        .results { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 20px; }
+        .highlight { background: #d4edda; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+        th { background: #f2f2f2; }
+        .summary { display: flex; justify-content: space-around; margin: 20px 0; }
+        .summary-item { text-align: center; padding: 15px; background: #e9ecef; border-radius: 5px; margin: 0 5px; }
+        .summary-value { font-size: 24px; font-weight: bold; color: #007bff; }
+        .summary-label { font-size: 14px; color: #666; }
+        .checkbox { transform: scale(1.2); margin-right: 8px; }
+        .paid-row { background-color: #f0f8f0 !important; }
+        .remaining-amount { background: #fff3cd; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .remaining-amount h4 { margin: 0 0 10px 0; color: #856404; }
+        .amount-display { font-size: 18px; font-weight: bold; color: #856404; }
+        .progress-bar { width: 100%; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #28a745, #20c997); transition: width 0.3s ease; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+            <h1>🏦 Loan EMI Calculator</h1>
+            <div style="text-align: right;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="text-align: center;">
+                        <img src="WhatsApp Image 2025-09-13 at 8.24.23 PM.jpeg" 
+                             alt="Deepak Kumar Das" 
+                             style="width: 60px; height: 60px; border-radius: 50%; border: 3px solid #007bff; object-fit: cover;">
+                        <div style="font-size: 12px; color: #666; margin-top: 5px;">Deepak Kumar Das</div>
+                    </div>
+                    <div>
+                        <a href="https://www.linkedin.com/in/deepakdas8" target="_blank" 
+                           style="text-decoration: none; color: #007bff; font-weight: bold; display: block; margin-bottom: 5px;">
+                            🔗 LinkedIn Profile
+                        </a>
+                        <div style="font-size: 12px; color: #666; font-style: italic;">
+                            Application by Deepak
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <h3>Loan Details</h3>
+            <div class="input-group">
+                <label>Principal Amount:</label>
+                <input type="number" id="principal" value="3000000" step="1000">
+            </div>
+            <div class="input-group">
+                <label>Interest Rate (%):</label>
+                <input type="number" id="interestRate" value="10.25" step="0.01">
+            </div>
+            <div class="input-group">
+                <label>Your EMI Amount:</label>
+                <input type="number" id="emiAmount" value="60000" step="1000">
+            </div>
+            <div class="input-group">
+                <label>Loan Start Date:</label>
+                <input type="date" id="loanStartDate" value="2026-03-01">
+            </div>
+            <button onclick="calculateLoan()">Calculate Loan Details</button>
+        </div>
+
+        <div style="background: #e3f2fd; padding: 20px; border-radius: 12px; margin: 0 0 20px 0; border-left: 5px solid #2196f3; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0; color: #1976d2; display: flex; align-items: center; gap: 10px;">
+                💷 UK Monthly Budget Calculator
+            </h3>
+            
+            <div style="background: #fff; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #e0e0e0;">
+                <h4 style="margin-top: 0; color: #333; display: flex; align-items: center; gap: 8px;">
+                    💱 Currency Converter (INR ↔ GBP)
+                </h4>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Exchange Rate (1 GBP = ? INR):</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="number" id="exchangeRate" value="105" step="0.1" style="flex: 1; padding: 8px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;" onchange="updateCurrencyConversion(); updateAllINRDisplays();" oninput="updateCurrencyConversion(); updateAllINRDisplays();">
+                            <button onclick="fetchExchangeRate()" style="padding: 8px 12px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; white-space: nowrap;" title="Fetch Current Rate">
+                                🔄
+                            </button>
+                        </div>
+                        <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                            Last updated: <span id="lastUpdated">Never</span>
+                        </div>
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Convert Amount:</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="convertAmount" value="60000" step="1000" style="flex: 1; padding: 8px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;" oninput="updateCurrencyConversion()">
+                            <select id="convertFrom" onchange="updateCurrencyConversion()" style="padding: 8px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;">
+                                <option value="INR">INR</option>
+                                <option value="GBP">GBP</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Converted Amount:</label>
+                        <div style="padding: 8px; background: #f5f5f5; border-radius: 6px; font-size: 16px; font-weight: bold; color: #1976d2;" id="convertedAmount">
+                            £571.43
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Salary (£):</label>
+                    <input type="number" id="ukSalary" value="3000" step="100" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukSalary', 'ukSalaryINR')">
+                    <div id="ukSalaryINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹3,15,000</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Rent (£):</label>
+                    <input type="number" id="ukRent" value="1200" step="50" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukRent', 'ukRentINR')">
+                    <div id="ukRentINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹1,26,000</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Food (£):</label>
+                    <input type="number" id="ukFood" value="400" step="25" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukFood', 'ukFoodINR')">
+                    <div id="ukFoodINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹42,000</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Transport (£):</label>
+                    <input type="number" id="ukTransport" value="200" step="25" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukTransport', 'ukTransportINR')">
+                    <div id="ukTransportINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹21,000</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Utilities (£):</label>
+                    <input type="number" id="ukUtilities" value="150" step="25" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukUtilities', 'ukUtilitiesINR')">
+                    <div id="ukUtilitiesINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹15,750</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Savings (£):</label>
+                    <input type="number" id="ukSavings" value="500" step="50" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukSavings', 'ukSavingsINR')">
+                    <div id="ukSavingsINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹52,500</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">EMI (£):</label>
+                    <input type="number" id="ukEMI" value="600" step="50" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukEMI', 'ukEMIINR')">
+                    <div id="ukEMIINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹63,000</div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Send to Home (£):</label>
+                    <input type="number" id="ukHomeToIndia" value="200" step="25" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s;" oninput="updateINRDisplay('ukHomeToIndia', 'ukHomeToIndiaINR')">
+                    <div id="ukHomeToIndiaINR" style="font-size: 12px; color: #666; margin-top: 3px; font-weight: bold;">₹21,000</div>
+                </div>
+            </div>
+            <button onclick="calculateUKBudget()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #2196f3, #1976d2); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin: 15px 0; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(33, 150, 243, 0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                Calculate UK Budget
+            </button>
+            
+            <div id="ukBudgetSummary" style="margin-top: 20px; font-size: 14px;">
+                <div style="display: flex; justify-content: space-between; margin: 8px 0; padding: 12px; background: linear-gradient(135deg, #e8f5e8, #c8e6c9); border-radius: 8px; border-left: 4px solid #4caf50;">
+                    <span style="font-weight: bold; color: #2e7d32;">Total Income:</span>
+                    <div style="text-align: right;">
+                        <div id="ukTotalIncome" style="font-weight: bold; color: #2e7d32; font-size: 16px;">£3,000</div>
+                        <div id="ukTotalIncomeINR" style="font-size: 12px; color: #666;">₹3,15,000</div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 8px 0; padding: 12px; background: linear-gradient(135deg, #fff3cd, #ffeaa7); border-radius: 8px; border-left: 4px solid #ffc107;">
+                    <span style="font-weight: bold; color: #f57c00;">Total Expenses:</span>
+                    <div style="text-align: right;">
+                        <div id="ukTotalExpenses" style="font-weight: bold; color: #f57c00; font-size: 16px;">£2,850</div>
+                        <div id="ukTotalExpensesINR" style="font-size: 12px; color: #666;">₹2,99,250</div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 8px 0; padding: 12px; background: linear-gradient(135deg, #d1ecf1, #b3e5fc); border-radius: 8px; border-left: 4px solid #2196f3;">
+                    <span style="font-weight: bold; color: #1976d2;">Remaining:</span>
+                    <div style="text-align: right;">
+                        <div id="ukRemaining" style="font-weight: bold; font-size: 18px;">£150</div>
+                        <div id="ukRemainingINR" style="font-size: 12px; color: #666;">₹15,750</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-layout" id="results" style="display: none; margin-top: 0; margin-bottom: 0;">
+            <div class="left-panel">
+                <h3>📊 Loan Calculator & Payment Table</h3>
+                <div class="summary">
+                    <div class="summary-item">
+                        <div class="summary-value" id="closureMonth">-</div>
+                        <div class="summary-label">Months to Close</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalInterest">-</div>
+                        <div class="summary-label">Total Interest</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalPayments">-</div>
+                        <div class="summary-label">Total Payments</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="interestSaved">-</div>
+                        <div class="summary-label">Interest Saved</div>
+                    </div>
+                </div>
+
+                <div class="highlight">
+                    <strong>🎯 Key Benefits:</strong>
+                    <ul>
+                        <li>Your loan will close in <span id="closureTime">-</span> months instead of 138 months</li>
+                        <li>You'll save approximately <span id="savingsAmount">-</span> in interest</li>
+                        <li>You'll finish <span id="timeSaved">-</span> years earlier</li>
+                    </ul>
+                </div>
+
+                <h4>📈 Monthly Payment Breakdown</h4>
+                <div style="max-height: 500px; overflow-y: auto; border: 1px solid #ddd; background: white; border-radius: 5px; margin-bottom: 0;">
+                    <table>
+                        <thead style="position: sticky; top: 0; background: #f2f2f2;">
+                            <tr>
+                                <th>Paid</th>
+                                <th>Month</th>
+                                <th>Due Date</th>
+                                <th>Beginning Principal</th>
+                                <th>Interest Payment</th>
+                                <th>Principal Payment</th>
+                                <th>Ending Principal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <h3>📈 Additional Insights</h3>
+                
+                <div class="remaining-amount">
+                    <h4>📊 Payment Progress</h4>
+                    <div style="font-size: 14px; line-height: 1.6;">
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Progress:</span>
+                                <span id="progressText">0% Paid</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Principal Paid:</span>
+                                <span id="principalPaid">₹0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Interest Paid:</span>
+                                <span id="interestPaid">₹0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2e7d32;">
+                                <span>Total Paid:</span>
+                                <span id="totalPaid">₹0</span>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Remaining Principal:</span>
+                                <span id="remainingPrincipal">₹30,00,000</span>
+                            </div>
+                        </div>
+                        <div id="nextPaymentInfo" style="font-size: 12px; color: #666; margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                            Next payment due: Month 1 - ₹60,000
+                        </div>
+                    </div>
+                </div>
+
+                <div class="remaining-amount">
+                    <h4>💡 Loan Tips</h4>
+                    <div style="font-size: 14px; line-height: 1.6;">
+                        <p>• Pay extra EMI to reduce interest burden</p>
+                        <p>• Consider making lump sum payments when possible</p>
+                        <p>• Track your payments to stay on schedule</p>
+                        <p>• Review interest rates annually</p>
+                    </div>
+                </div>
+
+                <div class="remaining-amount">
+                    <h4>🎯 Goals</h4>
+                    <div style="font-size: 14px;">
+                        <p>✅ Calculate loan details</p>
+                        <p>✅ Track monthly payments</p>
+                        <p>✅ Monitor budget in UK</p>
+                        <p>⏳ Complete loan early</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateLoan() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const emiAmount = parseFloat(document.getElementById('emiAmount').value);
+            const loanStartDate = document.getElementById('loanStartDate').value;
+            
+            if (!principal || !interestRate || !emiAmount) {
+                alert('Please enter all values');
+                return;
+            }
+
+            let currentPrincipal = principal;
+            let totalInterest = 0;
+            let month = 0;
+            const monthlyRate = interestRate / 100 / 12;
+            
+            // Calculate standard EMI for comparison
+            const standardEMI = principal * monthlyRate * Math.pow(1 + monthlyRate, 138) / (Math.pow(1 + monthlyRate, 138) - 1);
+            const standardTotalInterest = (standardEMI * 138) - principal;
+            
+            const paymentDetails = [];
+            
+            while (currentPrincipal > 0 && month < 200) {
+                month++;
+                const interestPayment = Math.round(currentPrincipal * monthlyRate);
+                const principalPayment = Math.min(emiAmount - interestPayment, currentPrincipal);
+                const endingPrincipal = Math.max(0, currentPrincipal - principalPayment);
+                
+                totalInterest += interestPayment;
+                
+            // Add all months to the table with dates
+            const startDate = new Date(loanStartDate);
+            const dueDate = new Date(startDate);
+            dueDate.setMonth(dueDate.getMonth() + month - 1);
+            const dateString = dueDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD for date input
+            
+            paymentDetails.push({
+                month: month,
+                dueDate: dateString, // Store as YYYY-MM-DD for date input
+                formattedDate: dueDate.toLocaleDateString('en-IN', { 
+                    day: '2-digit', 
+                    month: '2-digit', 
+                    year: 'numeric' 
+                }),
+                beginning: Math.round(currentPrincipal),
+                interest: interestPayment,
+                principal: principalPayment,
+                ending: Math.round(endingPrincipal)
+            });
+                
+                currentPrincipal = endingPrincipal;
+                
+                if (currentPrincipal <= 0) break;
+            }
+            
+            const totalPayments = (month * emiAmount) - (emiAmount - (emiAmount - (currentPrincipal + (emiAmount - currentPrincipal))));
+            const interestSaved = standardTotalInterest - totalInterest;
+            const timeSaved = 138 - month;
+            
+            // Update results
+            document.getElementById('closureMonth').textContent = month;
+            document.getElementById('totalInterest').textContent = '₹' + totalInterest.toLocaleString();
+            document.getElementById('totalPayments').textContent = '₹' + (month * emiAmount).toLocaleString();
+            document.getElementById('interestSaved').textContent = '₹' + interestSaved.toLocaleString();
+            document.getElementById('closureTime').textContent = month;
+            document.getElementById('savingsAmount').textContent = '₹' + interestSaved.toLocaleString();
+            document.getElementById('timeSaved').textContent = (timeSaved / 12).toFixed(1);
+            
+            // Store payment details globally for tracking
+            window.paymentDetails = paymentDetails;
+            window.currentPrincipal = principal;
+            
+            // Update table
+            updatePaymentTable();
+            updatePaymentProgress();
+            
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        function updatePaymentTable() {
+            const tableBody = document.getElementById('paymentTable');
+            tableBody.innerHTML = '';
+            
+            window.paymentDetails.forEach((payment, index) => {
+                const row = tableBody.insertRow();
+                
+                // Checkbox column
+                const checkboxCell = row.insertCell(0);
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'checkbox';
+                checkbox.checked = payment.paid || false;
+                checkbox.onchange = function() {
+                    payment.paid = this.checked;
+                    updatePaymentProgress();
+                    updateRowStyle(row, payment);
+                };
+                checkboxCell.appendChild(checkbox);
+                
+                // Month number
+                row.insertCell(1).textContent = payment.month;
+                
+                // Due date (editable)
+                const dueDateCell = row.insertCell(2);
+                const dateInput = document.createElement('input');
+                dateInput.type = 'date';
+                dateInput.value = payment.dueDate;
+                dateInput.style.cssText = 'width: 100%; padding: 4px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px;';
+                dateInput.onchange = function() {
+                    payment.dueDate = this.value;
+                    // Update the display format
+                    const formattedDate = new Date(this.value).toLocaleDateString('en-GB');
+                    payment.formattedDate = formattedDate;
+                };
+                dueDateCell.appendChild(dateInput);
+                
+                // Financial details
+                row.insertCell(3).textContent = '₹' + payment.beginning.toLocaleString();
+                row.insertCell(4).textContent = '₹' + payment.interest.toLocaleString();
+                row.insertCell(5).textContent = '₹' + payment.principal.toLocaleString();
+                row.insertCell(6).textContent = '₹' + payment.ending.toLocaleString();
+                
+                updateRowStyle(row, payment);
+            });
+        }
+        
+        function updateRowStyle(row, payment) {
+            if (payment.paid) {
+                row.classList.add('paid-row');
+            } else {
+                row.classList.remove('paid-row');
+            }
+        }
+        
+        function updateRightPanel() {
+            const paidPayments = window.paymentDetails.filter(p => p.paid);
+            const totalPaid = paidPayments.length;
+            const totalPayments = window.paymentDetails.length;
+            
+            // Calculate remaining amount
+            let remainingAmount = window.currentPrincipal;
+            let totalAmountPaid = 0;
+            let totalInterestPaid = 0;
+            let totalPrincipalPaid = 0;
+            
+            paidPayments.forEach(payment => {
+                totalAmountPaid += payment.principal + payment.interest;
+                totalInterestPaid += payment.interest;
+                totalPrincipalPaid += payment.principal;
+                remainingAmount -= payment.principal;
+            });
+            
+            // Find next unpaid payment
+            const nextPayment = window.paymentDetails.find(p => !p.paid);
+            
+            // Update displays
+            document.getElementById('remainingAmount').textContent = '₹' + Math.max(0, remainingAmount).toLocaleString();
+            document.getElementById('paymentsMade').textContent = totalPaid;
+            document.getElementById('totalPayments').textContent = totalPayments;
+            document.getElementById('amountPaid').textContent = '₹' + totalAmountPaid.toLocaleString();
+            document.getElementById('interestPaid').textContent = '₹' + totalInterestPaid.toLocaleString();
+            document.getElementById('principalPaid').textContent = '₹' + totalPrincipalPaid.toLocaleString();
+            
+            // Update progress bar
+            const progressPercent = (totalPrincipalPaid / window.currentPrincipal) * 100;
+            document.getElementById('progressBar').style.width = Math.min(100, progressPercent) + '%';
+            document.getElementById('progressText').textContent = Math.round(progressPercent) + '% Paid';
+            
+            // Update next payment info
+            if (nextPayment) {
+                document.getElementById('nextPaymentInfo').textContent = 
+                    `Month ${nextPayment.month} - ₹${(nextPayment.principal + nextPayment.interest).toLocaleString()} due on ${nextPayment.dueDate}`;
+            } else {
+                document.getElementById('nextPaymentInfo').textContent = 'All payments completed! 🎉';
+            }
+        }
+        
+        function markAllAsPaid() {
+            window.paymentDetails.forEach(payment => {
+                payment.paid = true;
+            });
+            updatePaymentTable();
+            updatePaymentProgress();
+        }
+
+        function updatePaymentProgress() {
+            if (!window.paymentDetails) return;
+            
+            let totalPrincipalPaid = 0;
+            let totalInterestPaid = 0;
+            let totalPaid = 0;
+            let paidCount = 0;
+            
+            // Calculate totals for paid payments
+            window.paymentDetails.forEach(payment => {
+                if (payment.paid) {
+                    totalPrincipalPaid += payment.principal;
+                    totalInterestPaid += payment.interest;
+                    totalPaid += payment.principal + payment.interest;
+                    paidCount++;
+                }
+            });
+            
+            // Calculate progress percentage
+            const totalPrincipal = window.currentPrincipal || 3000000;
+            const progressPercent = (totalPrincipalPaid / totalPrincipal) * 100;
+            
+            // Update progress bar
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            if (progressBar) {
+                progressBar.style.width = Math.min(100, progressPercent) + '%';
+            }
+            if (progressText) {
+                progressText.textContent = Math.round(progressPercent) + '% Paid';
+            }
+            
+            // Update payment amounts
+            const principalPaidElement = document.getElementById('principalPaid');
+            const interestPaidElement = document.getElementById('interestPaid');
+            const totalPaidElement = document.getElementById('totalPaid');
+            const remainingPrincipalElement = document.getElementById('remainingPrincipal');
+            
+            if (principalPaidElement) {
+                principalPaidElement.textContent = '₹' + totalPrincipalPaid.toLocaleString();
+            }
+            if (interestPaidElement) {
+                interestPaidElement.textContent = '₹' + totalInterestPaid.toLocaleString();
+            }
+            if (totalPaidElement) {
+                totalPaidElement.textContent = '₹' + totalPaid.toLocaleString();
+            }
+            if (remainingPrincipalElement) {
+                const remaining = totalPrincipal - totalPrincipalPaid;
+                remainingPrincipalElement.textContent = '₹' + remaining.toLocaleString();
+            }
+            
+            // Update next payment info
+            const nextPayment = window.paymentDetails.find(payment => !payment.paid);
+            const nextPaymentInfoElement = document.getElementById('nextPaymentInfo');
+            if (nextPaymentInfoElement) {
+                if (nextPayment) {
+                    const nextDueDate = nextPayment.formattedDate || new Date(nextPayment.dueDate).toLocaleDateString('en-GB');
+                    nextPaymentInfoElement.textContent = 
+                        `Next payment due: Month ${nextPayment.month} (${nextDueDate}) - ₹${(nextPayment.principal + nextPayment.interest).toLocaleString()}`;
+                } else {
+                    nextPaymentInfoElement.textContent = 'All payments completed! 🎉';
+                }
+            }
+        }
+        
+        function resetPayments() {
+            window.paymentDetails.forEach(payment => {
+                payment.paid = false;
+            });
+            updatePaymentTable();
+            updateRightPanel();
+        }
+        
+        async function fetchExchangeRate() {
+            try {
+                // Show loading state
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = '⏳';
+                button.disabled = true;
+                
+                // Using a free exchange rate API
+                const response = await fetch('https://api.exchangerate-api.com/v4/latest/GBP');
+                const data = await response.json();
+                
+                if (data.rates && data.rates.INR) {
+                    const rate = data.rates.INR;
+                    document.getElementById('exchangeRate').value = rate.toFixed(2);
+                    updateCurrencyConversion();
+                    updateBudgetSummary();
+                    updateAllINRDisplays();
+                    
+                    // Update timestamp
+                    const now = new Date();
+                    document.getElementById('lastUpdated').textContent = now.toLocaleTimeString();
+                    
+                    // Show success message
+                    showRateUpdateMessage(`Rate updated: 1 GBP = ₹${rate.toFixed(2)}`, 'success');
+                } else {
+                    throw new Error('INR rate not found');
+                }
+            } catch (error) {
+                console.error('Error fetching exchange rate:', error);
+                showRateUpdateMessage('Failed to fetch current rate. Using default rate.', 'error');
+            } finally {
+                // Reset button
+                const button = event.target;
+                button.textContent = '🔄';
+                button.disabled = false;
+            }
+        }
+
+        // Auto-refresh exchange rate every 30 minutes
+        function startAutoRefresh() {
+            setInterval(() => {
+                fetchExchangeRate();
+            }, 30 * 60 * 1000); // 30 minutes
+        }
+
+        function showRateUpdateMessage(message, type) {
+            // Create or update message element
+            let messageEl = document.getElementById('rateUpdateMessage');
+            if (!messageEl) {
+                messageEl = document.createElement('div');
+                messageEl.id = 'rateUpdateMessage';
+                messageEl.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 10px 15px;
+                    border-radius: 5px;
+                    color: white;
+                    font-weight: bold;
+                    z-index: 1000;
+                    transition: all 0.3s ease;
+                `;
+                document.body.appendChild(messageEl);
+            }
+            
+            messageEl.textContent = message;
+            messageEl.style.backgroundColor = type === 'success' ? '#28a745' : '#dc3545';
+            messageEl.style.display = 'block';
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 3000);
+        }
+
+        function updateCurrencyConversion() {
+            const exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 105;
+            const convertAmount = parseFloat(document.getElementById('convertAmount').value) || 0;
+            const convertFrom = document.getElementById('convertFrom').value;
+            
+            let convertedAmount;
+            if (convertFrom === 'INR') {
+                convertedAmount = convertAmount / exchangeRate;
+                document.getElementById('convertedAmount').textContent = '£' + convertedAmount.toFixed(2);
+            } else {
+                convertedAmount = convertAmount * exchangeRate;
+                document.getElementById('convertedAmount').textContent = '₹' + convertedAmount.toLocaleString();
+            }
+        }
+
+        function updateAllINRDisplays() {
+            const exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 105;
+            
+            // Update all budget input fields
+            const fields = ['ukSalary', 'ukRent', 'ukFood', 'ukTransport', 'ukUtilities', 'ukSavings', 'ukEMI', 'ukHomeToIndia'];
+            fields.forEach(fieldId => {
+                updateINRDisplay(fieldId, fieldId + 'INR');
+            });
+            
+            // Recalculate budget summary
+            calculateUKBudget();
+        }
+
+        function updateINRDisplay(inputId, displayId) {
+            const input = document.getElementById(inputId);
+            const display = document.getElementById(displayId);
+            const exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 105;
+            
+            if (input && display) {
+                const value = parseFloat(input.value) || 0;
+                const inrValue = value * exchangeRate;
+                display.textContent = `₹${inrValue.toLocaleString('en-IN')}`;
+            }
+        }
+
+        function updateBudgetSummary() {
+            // Update the budget summary with new exchange rate
+            calculateUKBudget();
+        }
+
+        function updateINRDisplay(inputId, displayId) {
+            const gbpValue = parseFloat(document.getElementById(inputId).value) || 0;
+            const exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 105;
+            const inrValue = gbpValue * exchangeRate;
+            
+            document.getElementById(displayId).textContent = '₹' + inrValue.toLocaleString();
+        }
+
+        function updateAllINRDisplays() {
+            const fields = [
+                { input: 'ukSalary', display: 'ukSalaryINR' },
+                { input: 'ukRent', display: 'ukRentINR' },
+                { input: 'ukFood', display: 'ukFoodINR' },
+                { input: 'ukTransport', display: 'ukTransportINR' },
+                { input: 'ukUtilities', display: 'ukUtilitiesINR' },
+                { input: 'ukSavings', display: 'ukSavingsINR' },
+                { input: 'ukEMI', display: 'ukEMIINR' },
+                { input: 'ukHomeToIndia', display: 'ukHomeToIndiaINR' }
+            ];
+            
+            fields.forEach(field => {
+                updateINRDisplay(field.input, field.display);
+            });
+        }
+
+        function calculateUKBudget() {
+            const salary = parseFloat(document.getElementById('ukSalary').value) || 0;
+            const rent = parseFloat(document.getElementById('ukRent').value) || 0;
+            const food = parseFloat(document.getElementById('ukFood').value) || 0;
+            const transport = parseFloat(document.getElementById('ukTransport').value) || 0;
+            const utilities = parseFloat(document.getElementById('ukUtilities').value) || 0;
+            const savings = parseFloat(document.getElementById('ukSavings').value) || 0;
+            const emi = parseFloat(document.getElementById('ukEMI').value) || 0;
+            const homeToIndia = parseFloat(document.getElementById('ukHomeToIndia').value) || 0;
+            
+            const totalExpenses = rent + food + transport + utilities + savings + emi + homeToIndia;
+            const remaining = salary - totalExpenses;
+            
+            // Get exchange rate for conversion
+            const exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 105;
+            
+            // Update GBP amounts
+            document.getElementById('ukTotalIncome').textContent = '£' + salary.toLocaleString();
+            document.getElementById('ukTotalExpenses').textContent = '£' + totalExpenses.toLocaleString();
+            
+            const remainingElement = document.getElementById('ukRemaining');
+            remainingElement.textContent = '£' + remaining.toLocaleString();
+            
+            // Update INR amounts
+            document.getElementById('ukTotalIncomeINR').textContent = '₹' + (salary * exchangeRate).toLocaleString();
+            document.getElementById('ukTotalExpensesINR').textContent = '₹' + (totalExpenses * exchangeRate).toLocaleString();
+            document.getElementById('ukRemainingINR').textContent = '₹' + (remaining * exchangeRate).toLocaleString();
+            
+            if (remaining < 0) {
+                remainingElement.style.color = '#dc3545';
+            } else if (remaining > 200) {
+                remainingElement.style.color = '#28a745';
+            } else {
+                remainingElement.style.color = '#ffc107';
+            }
+        }
+        
+        // Calculate on page load
+        window.onload = function() {
+            calculateLoan();
+            calculateUKBudget();
+            updateCurrencyConversion();
+            updateAllINRDisplays();
+            
+            // Fetch current exchange rate on page load
+            fetchExchangeRate();
+            
+            // Start auto-refresh
+            startAutoRefresh();
+        }
+    </script>
+</body>
+</html>
